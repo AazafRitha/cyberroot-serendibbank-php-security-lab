@@ -21,6 +21,30 @@ final class MailDelivery
             throw new RuntimeException('Verification delivery is not configured.');
         }
 
+        self::sendSmtpMessage(
+            $email,
+            'Your SerendibBank sign-in code',
+            "Your SerendibBank sign-in code is {$code}.\n\nIt expires in 5 minutes. If you did not try to sign in, you can ignore this message.\n",
+            'Verification email delivery failed.'
+        );
+    }
+
+    public static function sendTestMessage(string $email): void
+    {
+        if (strtolower((string) (getenv('MAIL_TRANSPORT') ?: 'outbox')) !== 'smtp') {
+            throw new RuntimeException('SMTP transport is not active.');
+        }
+
+        self::sendSmtpMessage(
+            $email,
+            'SerendibBank email delivery check',
+            "This message confirms that the SerendibBank server can submit email through its configured SMTP service.\n\nThis is not a sign-in code.\n",
+            'Email delivery check failed.'
+        );
+    }
+
+    private static function sendSmtpMessage(string $email, string $subject, string $body, string $logMessage): void
+    {
         $host = trim((string) getenv('SMTP_HOST'));
         $from = trim((string) getenv('MAIL_FROM_ADDRESS'));
         $port = filter_var(getenv('SMTP_PORT') ?: '587', FILTER_VALIDATE_INT);
@@ -51,11 +75,11 @@ final class MailDelivery
             $mailer->addAddress($email);
             $mailer->CharSet = 'UTF-8';
             $mailer->isHTML(false);
-            $mailer->Subject = 'Your SerendibBank sign-in code';
-            $mailer->Body = "Your SerendibBank sign-in code is {$code}.\n\nIt expires in 5 minutes. If you did not try to sign in, you can ignore this message.\n";
+            $mailer->Subject = $subject;
+            $mailer->Body = $body;
             $mailer->send();
         } catch (MailException $exception) {
-            error_log('Verification email delivery failed.');
+            error_log($logMessage);
             throw new RuntimeException('Verification delivery is unavailable.', 0, $exception);
         }
     }

@@ -25,6 +25,8 @@ nano .env
 
 In `nano`, set these lines. Replace `SMTP_PASSWORD` with the **new private App Password**; do not leave the placeholder in place. Keep all existing database and port settings in `.env`.
 
+New clones have the Gmail sender and server prefilled in `.env.example`, while `MAIL_TRANSPORT` stays `outbox` and `SMTP_PASSWORD` stays empty. An existing VM's `.env` is not changed by `git pull`, so check every line below on that VM.
+
 ```dotenv
 MAIL_TRANSPORT=smtp
 MAIL_FROM_ADDRESS=serendibbank.notifications@gmail.com
@@ -49,6 +51,14 @@ sudo docker compose -f compose.vm.yaml exec web printenv MAIL_TRANSPORT
 
 Expect `web` to be **Up** and the last command to print `smtp`. Do not run `docker compose config` without `--quiet` in a shared terminal or screenshot: the expanded output can contain credentials.
 
+Before testing sign-in, send a clearly labeled delivery-check email to an inbox you control:
+
+```bash
+sudo docker compose -f compose.vm.yaml exec web php scripts/test-email.php 'your-inbox@example.com'
+```
+
+Replace the example address with a **real inbox**. The command reports when the SMTP server accepts the message; confirm that it actually reaches the inbox or Spam folder. This message contains no OTP and cannot sign anyone in.
+
 ## 4. Test with a real inbox
 
 1. Open the banking site and register a fictional customer using **a different email inbox you control**. Existing users can sign in if their saved account email is a real address you can read.
@@ -65,6 +75,7 @@ The sender address stays in this README; the App Password stays only in the VM's
 | The site says it could not send the code | Run `sudo docker compose -f compose.vm.yaml logs --tail=80 web`. Check the App Password, sender address, `SMTP_HOST`, port, encryption, and the VM's outbound connection. Do not share logs containing secrets. |
 | No email arrives, but sign-in reaches the code page | Confirm `sudo docker compose -f compose.vm.yaml exec web printenv MAIL_TRANSPORT` prints `smtp`, then check the recipient address and Spam folder. Recreate `web` after any `.env` change. |
 | The account email ends in `@example.test` | Create or use an account with a real inbox you control; `.test` addresses cannot receive mail. |
+| `scripts/test-email.php` says the test failed | Confirm the `web` container has `MAIL_TRANSPORT=smtp`, then inspect its logs and the private `.env`. The command does not print SMTP credentials. |
 | Gmail rejects sign-in | Confirm 2-Step Verification is on and `SMTP_PASSWORD` is a **new App Password**, not the normal Google password. Some managed accounts cannot create App Passwords; use an approved company SMTP account instead. |
 | Gmail says sending limit reached | Personal Gmail has [sending limits](https://support.google.com/mail/answer/22839). Wait for the limit to reset or use an approved company mail service. |
 

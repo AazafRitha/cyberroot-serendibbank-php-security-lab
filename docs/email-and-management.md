@@ -21,6 +21,25 @@ SMTP_PASSWORD=your-private-smtp-password
 
 This configuration supports SMTP password authentication or a trusted relay. If your company permits only OAuth-based mail submission, the mail integration needs that provider's OAuth setup before live delivery.
 
+### Dedicated Gmail sender without a domain
+
+If the project uses a dedicated Gmail mailbox while it has no domain, create and confirm the mailbox first. The intended sender address is `serendibbank.notifications@gmail.com`, **if that address is available**. Enable two-step verification, then create a separate Google App Password for this application. Do not use the mailbox's normal sign-in password as `SMTP_PASSWORD`, and do not commit either password to this repository. Google may not offer App Passwords on some managed or Advanced Protection accounts. See [Google's App Password instructions](https://support.google.com/accounts/answer/185833).
+
+On the Ubuntu VM, put these values in its ignored `.env`, replacing the final placeholder with the private App Password:
+
+```dotenv
+MAIL_TRANSPORT=smtp
+MAIL_FROM_ADDRESS=serendibbank.notifications@gmail.com
+MAIL_FROM_NAME=SerendibBank
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_ENCRYPTION=starttls
+SMTP_USERNAME=serendibbank.notifications@gmail.com
+SMTP_PASSWORD=replace_with_private_app_password
+```
+
+Gmail documents `smtp.gmail.com` on port 587 with STARTTLS in its [SMTP settings](https://support.google.com/mail/answer/7104828). After recreating `web` below, register a fictional user with a **different inbox you control**, sign in, and confirm the code arrives there. The Gmail sender is useful for a small test; personal Gmail has [daily sending limits](https://support.google.com/mail/answer/22839). Use an approved company mail service when the project has a domain and more participants.
+
 After changing `.env`, recreate the web container:
 
 ```bash

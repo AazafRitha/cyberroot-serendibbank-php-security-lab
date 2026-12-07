@@ -6,6 +6,8 @@ SerendibBank is a PHP and MySQL website with public product pages, product infor
 
 This repository is for authorized security learning. See the [security testing guide](docs/security-testing-guide.md) for the finding inventory and validation steps. The site itself presents normal banking journeys.
 
+**New operator or tester?** Start with the [machine setup, access, public URL, and troubleshooting README](docs/setup/README.md). It separates Ubuntu operator steps from the browser-only instructions for invited testers.
+
 Before inviting testers, complete and approve the [assessment scope and rules of engagement](docs/assessment-scope.md) ([Word copy](docs/assessment-scope.docx)). The site has a public-facing security research policy at `/security-research`; it requires each tester to receive an invitation with the exact temporary URL and private reporting channel.
 
 Use the [VAPT reporting template and workflow](docs/reporting/README.md) to document approved tests, evidence and findings. Keep working reports and raw captures in `reports/private/`, which Git ignores.

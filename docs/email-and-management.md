@@ -1,5 +1,7 @@
 # Email delivery and management workspace
 
+For a short, step-by-step Gmail setup on Ubuntu, start with the [email OTP README](otp-email/README.md). This page covers other SMTP providers and the management workspace in more detail.
+
 ## Send codes to the account email
 
 The sign-in flow generates a six-digit code after a correct password. In `MAIL_TRANSPORT=smtp` mode, PHPMailer sends it to the email address loaded from that user account. The code expires after five minutes. If delivery fails, sign-in stops with an error rather than pretending the code was sent.

@@ -1,0 +1,3 @@
+ALTER TABLE users
+    DROP CHECK chk_users_role,
+    ADD CONSTRAINT chk_users_role CHECK (role IN ('customer', 'staff', 'admin', 'super_admin'));

@@ -47,6 +47,7 @@ sudo docker compose -f compose.vm.yaml config --quiet
 sudo docker compose -f compose.vm.yaml up -d --no-deps --force-recreate web
 sudo docker compose -f compose.vm.yaml ps
 sudo docker compose -f compose.vm.yaml exec web printenv MAIL_TRANSPORT
+sudo docker compose -f compose.vm.yaml exec --user www-data web php scripts/doctor.php --require-smtp
 ```
 
 Expect `web` to be **Up** and the last command to print `smtp`. Do not run `docker compose config` without `--quiet` in a shared terminal or screenshot: the expanded output can contain credentials.

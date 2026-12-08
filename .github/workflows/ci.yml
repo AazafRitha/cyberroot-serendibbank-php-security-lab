@@ -15,6 +15,12 @@ jobs:
         run: docker compose up --build -d
       - name: Check PHP syntax
         run: find app public scripts -name '*.php' -print0 | xargs -0 -n1 docker compose exec -T web php -l
+      - name: Check JavaScript syntax
+        run: |
+          node --check public/assets/site.js
+          node --check public/assets/chat.js
+      - name: Check application dependencies and database
+        run: docker compose exec -T --user www-data web php scripts/doctor.php
       - name: Check public pages
         run: |
           curl -fsS --retry 10 --retry-connrefused --retry-delay 2 http://127.0.0.1:8080/ > /dev/null
@@ -24,6 +30,11 @@ jobs:
           python3 tests/smoke.py
           python3 tests/new-features.py
           python3 tests/settings-workflows.py
+          python3 tests/registration.py
+          python3 tests/management.py
+          python3 tests/session-management.py
+      - name: Check local SMTP delivery
+        run: python3 tests/mail-delivery.py
       - name: Show service logs on failure
         if: failure()
         run: docker compose logs --tail=100

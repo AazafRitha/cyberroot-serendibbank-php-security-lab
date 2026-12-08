@@ -12,3 +12,7 @@ vendor
 var/otp
 var/identity
 public/uploads
+private/
+reports/
+practice-credentials*.csv
+user-directory-live*.csv

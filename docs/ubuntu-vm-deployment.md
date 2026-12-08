@@ -45,6 +45,7 @@ Keep using `sudo docker` in this guide. Docker access grants powerful control of
 ```bash
 git clone https://github.com/AazafRitha/cyberroot-serendibbank-php-security-lab.git
 cd cyberroot-serendibbank-php-security-lab
+mkdir -p private reports/private
 cp .env.example .env
 nano .env
 ```
@@ -56,6 +57,7 @@ chmod 600 .env
 sudo docker compose -f compose.vm.yaml config --quiet
 sudo docker compose -f compose.vm.yaml up -d --build
 sudo docker compose -f compose.vm.yaml ps
+sudo docker compose -f compose.vm.yaml exec --user www-data web php scripts/doctor.php
 curl -fsS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8082/
 ```
 

@@ -55,6 +55,7 @@ Use `sudo docker` on this VM. Docker Desktop on Windows is not needed for the Ub
 cd ~
 git clone https://github.com/AazafRitha/cyberroot-serendibbank-php-security-lab.git
 cd cyberroot-serendibbank-php-security-lab
+mkdir -p private reports/private
 cp .env.example .env
 chmod 600 .env
 nano .env
@@ -73,10 +74,13 @@ For independent remote sign-in, arrange an approved sending-only SMTP identity a
 ```bash
 sudo docker compose -f compose.vm.yaml up -d --build
 sudo docker compose -f compose.vm.yaml ps
+sudo docker compose -f compose.vm.yaml exec --user www-data web php scripts/doctor.php
 curl -sS -o /dev/null -w 'Local HTTP %{http_code}\n' --max-time 10 http://127.0.0.1:8082/
 ```
 
 Expect `web` to be **Up**, `db` to be **healthy**, and the local GET request to return `200`. MySQL has no public host port. The web service runs database migrations during startup. Use a **GET**, as above: this application returns `405` to `curl -I` because that sends a HEAD request.
+
+The doctor command checks PHP dependencies, database migrations, writable application volumes as the web-server user, and mail mode without printing credentials. Before inviting remote users, run `sudo docker compose -f compose.vm.yaml exec --user www-data web php scripts/doctor.php --require-smtp` and then follow the [email OTP guide](../otp-email/README.md) to confirm an actual message reaches an inbox.
 
 The VM can now open `http://127.0.0.1:8082/` in its own browser. From Windows, an optional private SSH viewing tunnel is:
 

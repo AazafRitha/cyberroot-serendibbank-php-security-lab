@@ -8,7 +8,7 @@ This repository is for authorized security learning. See the [security testing g
 
 **New operator or tester?** Start with the [machine setup, access, public URL, and troubleshooting README](docs/setup/README.md). It separates Ubuntu operator steps from the browser-only instructions for invited testers.
 
-**Setting up email OTP?** Follow the [simple sender and OTP setup README](docs/otp-email/README.md) on the Ubuntu VM.
+**Setting up email OTP?** Follow the [sender and OTP setup README](docs/otp-email/README.md) for Windows first and Ubuntu later.
 
 Before inviting testers, complete and approve the [assessment scope and rules of engagement](docs/assessment-scope.md) ([Word copy](docs/assessment-scope.docx)). The site has a public-facing security research policy at `/security-research`; it requires each tester to receive an invitation with the exact temporary URL and private reporting channel.
 

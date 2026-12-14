@@ -1,8 +1,30 @@
 # Send sign-in OTPs by email
 
-Use this guide when setting up a new Ubuntu VM or replacing the SerendibBank sender mailbox. The application already generates a six-digit code after a user enters the correct password. It sends the code to the email address on that user's account; the code expires after five minutes. Customer and management sign-ins use the same mail settings.
+Use this guide on Windows first, then repeat the private configuration on the Ubuntu VM when it is time to update that server. The application already generates a six-digit code after a user enters the correct password. It sends the code to the email address on that user's account; the code expires after five minutes. Customer and management sign-ins use the same mail settings.
 
-These commands run **on the Ubuntu VM** in the cloned project. For the complete VM installation and public URL steps, see the [machine setup README](../setup/README.md).
+The main setup below runs **on the Ubuntu VM** in the cloned project. For the complete VM installation and public URL steps, see the [machine setup README](../setup/README.md). For the laptop, follow the Windows section immediately below.
+
+## Windows laptop: configure and test first
+
+1. Complete [Prepare a sender mailbox](#1-prepare-a-sender-mailbox) below. Create a **new** App Password for the sender Gmail account. Do not reuse a password shared in chat, and do not put any password in Git.
+2. Open this project's ignored `.env` in VS Code. Keep the existing database and port lines. Set `MAIL_TRANSPORT=smtp` and the Gmail host, sender, port, encryption, and username values shown in [step 2](#2-configure-the-private-env). Put the new App Password on the `SMTP_PASSWORD=` line. Do not add spaces or quotes around it.
+3. In the project folder's PowerShell terminal, apply and check the private settings:
+
+   ```powershell
+   docker compose config --quiet
+   docker compose up -d --no-deps --force-recreate web
+   docker compose exec -T --user www-data web php scripts/doctor.php --require-smtp
+   ```
+
+4. Send a labeled test message to a real inbox you control:
+
+   ```powershell
+   docker compose exec -T web php scripts/test-email.php 'your-real-inbox@example.com'
+   ```
+
+   Replace the example recipient with your own real inbox and confirm the message arrives, including checking Spam. This test message contains no sign-in code. Then sign in with a fictional account whose saved email address is a real inbox you control and confirm its code arrives there. `@example.test` addresses do not receive mail.
+
+If delivery fails, run `docker compose logs --tail=80 web` and check the sender account, new App Password, and outbound connection. Keep `.env`, passwords, and full logs containing secrets out of screenshots and Git. Each machine has its own ignored `.env`; the Windows configuration is not copied to Ubuntu by `git push`.
 
 ## 1. Prepare a sender mailbox
 

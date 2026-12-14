@@ -62,17 +62,16 @@ Think of Docker Desktop as the engine and this project's two containers as the r
 3. Start the site and check its status:
 
    ```powershell
-   docker compose up -d
-   docker compose ps
+   powershell -ExecutionPolicy Bypass -File .\scripts\check-windows.ps1 -Start
    ```
 
-   Expect `web` to be **Up** and `db` to be **Up (healthy)**. Open the website on the `APP_PORT` set in `.env`. This laptop currently uses <http://127.0.0.1:8082/> because Burp Suite uses port 8080. Refresh the page after editing PHP, CSS, or JavaScript files; the project folder is shared with the web container.
+   The check starts the containers, confirms that database migrations are applied, and checks both the public home page and management sign-in. It prints the local addresses using `APP_PORT` from `.env`. To check an already running site, omit `-Start`. On the first install without a web image, use `-Rebuild` in place of `-Start`. Refresh the page after editing PHP, CSS, or JavaScript files; the project folder is shared with the web container.
 
 **When you finish work:** run `docker compose down` in the same folder. This stops the site and keeps your database and accounts for the next day. You can then close Docker Desktop.
 
 **When something fails:** run `docker compose logs --tail=50 web` for site errors or `docker compose logs --tail=50 db` for database errors. `docker compose logs -f web` shows new site log lines live; press **Ctrl+C** to leave the log view without stopping the containers. If Docker cannot connect, check that Docker Desktop is running.
 
-Use `docker compose up -d --build` after changing the Dockerfile or Compose setup. You do **not** need to rebuild for ordinary PHP, CSS, or JavaScript edits. `Copy-Item .env.example .env` is a first-run step only; keep your existing `.env` and passwords.
+Use `-Rebuild` after changing the Dockerfile or Composer dependencies. The daily `-Start` check reuses the local image and is faster. For ordinary PHP, CSS, or JavaScript edits while the site is running, refresh the browser or run the check without `-Start`. `Copy-Item .env.example .env` is a first-run step only; keep your existing `.env` and passwords.
 
 **Only when you intend to erase local database data:** `docker compose down -v` removes the MySQL and identity key volumes. The seeded records return on the next start, but accounts, requests, and registration identity fingerprints you created are lost.
 

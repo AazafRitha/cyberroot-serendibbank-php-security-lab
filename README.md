@@ -24,6 +24,8 @@ docker compose up --build -d
 docker compose ps
 ```
 
+After Docker Desktop starts, run `powershell -ExecutionPolicy Bypass -File .\scripts\check-windows.ps1 -Start` from the project folder. This starts the local stack and checks the database, public home page, and management sign-in using the port in `.env`. Use `-Rebuild` after changing the Dockerfile or Composer dependencies, or on a first install without a web image. Omit both switches to check containers that are already running. This check does not create accounts or change database records.
+
 Open the site on the port in `.env`: `APP_PORT=8080` gives <http://127.0.0.1:8080>, while `APP_PORT=8082` gives <http://127.0.0.1:8082>. This laptop uses 8082 because Burp Suite is listening on 8080. Edit `.env` to set local database passwords. New customers can register at `/register` with a name, email, NIC or passport number, address, and password. Registration assigns a unique account number and creates an empty LKR everyday account; the customer then signs in and verifies the code. Use fictional identity and address details for this project. The initial database also includes two customer records and sample account activity, but no sign-in accounts for those records. To test the seeded account activity and two-customer scenarios, create portal users with:
 
 ```powershell

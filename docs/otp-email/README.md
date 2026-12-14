@@ -89,6 +89,8 @@ Replace the example address with a **real inbox**. The command reports when the 
 3. Check the user's inbox, including Spam, for a SerendibBank sign-in code.
 4. Enter the **code from the email** within five minutes. A successful sign-in without checking the email does not prove mail delivery.
 
+The verification page has a **Resend code** button. It sends a fresh code to the same account email and invalidates the previous code. Wait 30 seconds between resend requests; after three resends, sign in again to request another. This works on both the customer site and the management workspace.
+
 The sender address stays in this README; the App Password stays only in the VM's ignored `.env`. A Git pull does not copy private `.env` values to another machine.
 
 ## If the code does not arrive

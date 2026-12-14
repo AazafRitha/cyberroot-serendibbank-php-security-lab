@@ -99,6 +99,8 @@ final class Auth
             'code_hash' => hash('sha256', $code),
             'expires_at' => time() + 300,
             'attempts' => 0,
+            'next_resend_at' => 0,
+            'resend_count' => 0,
             'remember_device' => $rememberDevice,
         ];
         self::csrfToken();

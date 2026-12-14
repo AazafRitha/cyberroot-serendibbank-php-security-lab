@@ -40,6 +40,7 @@ if ($requestHost === $managementHost) {
     $managementRouter->post('/login', [$management, 'login']);
     $managementRouter->get('/verify', [$management, 'showOtp']);
     $managementRouter->post('/verify', [$management, 'verifyOtp']);
+    $managementRouter->post('/verify/resend', [$management, 'resendOtp']);
     $managementRouter->post('/logout', [$management, 'logout']);
     $managementSessions = new SessionController();
     $managementRouter->get('/sessions', [$managementSessions, 'managementIndex']);
@@ -103,6 +104,7 @@ $router->get('/register', [$auth, 'showRegister']);
 $router->post('/register', [$auth, 'register']);
 $router->get('/verify', [$auth, 'showOtp']);
 $router->post('/verify', [$auth, 'verifyOtp']);
+$router->post('/verify/resend', [$auth, 'resendOtp']);
 $router->post('/logout', [$auth, 'logout']);
 $transfer = new TransferController();
 $router->get('/transfer', [$transfer, 'show']);

@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="/assets/home-preview.css?v=1">
     <link rel="icon" type="image/svg+xml" href="/assets/logo-mark.svg?v=2">
     <script src="/assets/site.js?v=5" defer></script>
+    <script src="/assets/auth.js?v=1" defer></script>
     <script src="/assets/chat.js" defer></script>
 </head>
 <body>

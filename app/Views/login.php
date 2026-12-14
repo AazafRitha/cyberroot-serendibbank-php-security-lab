@@ -8,7 +8,7 @@
         <form method="post" action="/login" class="bank-form">
             <input type="hidden" name="_csrf" value="<?= $escape($data['csrfToken']) ?>">
             <label for="login-email">Email address</label><input id="login-email" name="email" type="email" autocomplete="username" maxlength="190" required value="<?= $escape($data['email'] ?? '') ?>">
-            <label for="login-password">Password</label><input id="login-password" name="password" type="password" autocomplete="current-password" required>
+            <label for="login-password">Password</label><div class="password-field"><input id="login-password" name="password" type="password" autocomplete="current-password" required><button type="button" data-password-toggle="login-password" aria-label="Show password" aria-pressed="false" hidden>Show</button></div>
             <label class="session-remember"><input type="checkbox" name="remember_device" value="1"><span>Remember this device</span></label>
             <button class="button" type="submit">Sign in <span aria-hidden="true">→</span></button>
         </form>

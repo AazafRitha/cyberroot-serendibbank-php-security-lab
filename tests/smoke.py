@@ -5,6 +5,7 @@ import json
 import os
 import re
 import subprocess
+import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
@@ -31,7 +32,7 @@ def csrf(page):
     return match.group(1)
 
 
-def sign_in(email, name, role, customer_id=None):
+def sign_in(email, name, role, customer_id=None, resend=False):
     args = ["php", "scripts/create-user.php", email, name, role]
     if customer_id is not None:
         args.append(str(customer_id))
@@ -43,7 +44,19 @@ def sign_in(email, name, role, customer_id=None):
     url, _ = visit(opener, "/login", {"_csrf": csrf(page), "email": email, "password": password})
     assert url.endswith("/verify")
     _, page = visit(opener, "/verify")
+    assert 'action="/verify/resend"' in page
     code = docker("php", "scripts/read-otp.php", email)
+    if resend:
+        url, page = visit(opener, "/verify/resend", {"_csrf": csrf(page)})
+        assert url.endswith("/verify") and "new verification code has been sent" in page
+        new_code = docker("php", "scripts/read-otp.php", email)
+        assert new_code != code
+        code = new_code
+        try:
+            visit(opener, "/verify/resend", {"_csrf": csrf(page)})
+            raise AssertionError("Immediate second resend was accepted")
+        except urllib.error.HTTPError as error:
+            assert error.code == 429 and error.headers.get("Retry-After")
     url, page = visit(opener, "/verify", {"_csrf": csrf(page), "code": code})
     return opener, url, page
 
@@ -52,7 +65,7 @@ customer_email = f"smoke-customer-{uuid.uuid4().hex[:12]}@example.test"
 staff_email = f"smoke-staff-{uuid.uuid4().hex[:12]}@example.test"
 created = []
 try:
-    customer, url, page = sign_in(customer_email, "N. Perera", "customer", 1)
+    customer, url, page = sign_in(customer_email, "N. Perera", "customer", 1, resend=True)
     assert url.endswith("/dashboard") and "Accounts" in page
     _, body = visit(customer, "/api/v1/accounts/transactions?account_id=1")
     assert json.loads(body)["account"]["account_number"].isdigit()

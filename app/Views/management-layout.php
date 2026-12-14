@@ -8,6 +8,7 @@
     <title><?= $escape($data['title'] ?? 'SerendibBank Management') ?></title>
     <link rel="icon" type="image/svg+xml" href="/assets/logo-mark.svg">
     <link rel="stylesheet" href="/assets/management.css?v=3">
+    <script src="/assets/auth.js?v=1" defer></script>
 </head>
 <body class="management-body">
     <a class="management-skip" href="#content">Skip to content</a>

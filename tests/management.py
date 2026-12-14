@@ -57,7 +57,7 @@ def new_user(role, customer_id=None):
     return email, password, user_id
 
 
-def sign_in(email, password, management):
+def sign_in(email, password, management, resend=False):
     opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
     status, _, login = visit(opener, "/login", management=management)
     assert status == 200
@@ -66,7 +66,16 @@ def sign_in(email, password, management):
     }, management=management)
     assert status == 200 and url.endswith("/verify")
     _, _, verify = visit(opener, "/verify", management=management)
+    assert 'action="/verify/resend"' in verify
     code = docker("php", "scripts/read-otp.php", email)
+    if resend:
+        status, url, verify = visit(opener, "/verify/resend", {
+            "_csrf": csrf(verify),
+        }, management=management)
+        assert status == 200 and url.endswith("/verify") and "new verification code has been sent" in verify
+        new_code = docker("php", "scripts/read-otp.php", email)
+        assert new_code != code
+        code = new_code
     status, url, dashboard = visit(opener, "/verify", {
         "_csrf": csrf(verify), "code": code,
     }, management=management)
@@ -79,7 +88,7 @@ try:
     super_email, super_password, _ = new_user("super_admin")
     staff_email, staff_password, _ = new_user("staff")
     customer_email, customer_password, customer_id = new_user("customer", 1)
-    admin, url, dashboard = sign_in(admin_email, admin_password, True)
+    admin, url, dashboard = sign_in(admin_email, admin_password, True, resend=True)
     assert url.endswith("/") and "People &amp; permissions" in dashboard
     assert customer_email in dashboard and "Cases in motion" in dashboard
 

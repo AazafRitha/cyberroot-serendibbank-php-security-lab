@@ -10,6 +10,7 @@ use CyberRoot\SerendibBank\Core\Identity;
 use CyberRoot\SerendibBank\Core\MailDelivery;
 use CyberRoot\SerendibBank\Core\View;
 use CyberRoot\SerendibBank\Core\OtpOutbox;
+use CyberRoot\SerendibBank\Core\OtpResend;
 use CyberRoot\SerendibBank\Models\User;
 use PDOException;
 
@@ -210,10 +211,43 @@ final class AuthController
             header('Location: /login', true, 303);
             return;
         }
-        View::render('verify', [
-            'title' => 'Verify sign in | SerendibBank',
-            'maskedEmail' => $this->maskedEmail((string) $pending['email']),
-        ]);
+        $notice = $_SESSION['otp_notice'] ?? null;
+        unset($_SESSION['otp_notice']);
+        $this->renderOtp($pending, null, is_string($notice) ? $notice : null);
+    }
+
+    public function resendOtp(): void
+    {
+        $pending = Auth::pendingLogin();
+        if ($pending === null) {
+            header('Location: /login', true, 303);
+            return;
+        }
+        if (!Auth::verifyCsrf($_POST['_csrf'] ?? null)) {
+            $this->renderOtp($pending, 'Reload the page and try again.', null, 400);
+            return;
+        }
+
+        $result = OtpResend::request(['customer', 'staff']);
+        if ($result === 'sent') {
+            $_SESSION['otp_notice'] = 'A new verification code has been sent to your registered email.';
+            header('Location: /verify', true, 303);
+            return;
+        }
+        if ($result === 'expired') {
+            header('Location: /login', true, 303);
+            return;
+        }
+        if ($result === 'cooldown') {
+            header('Retry-After: ' . OtpResend::waitSeconds($pending));
+            $this->renderOtp($pending, 'Please wait before requesting another code.', null, 429);
+            return;
+        }
+        if ($result === 'limit') {
+            $this->renderOtp($pending, 'For another code, return to sign in and enter your password again.', null, 429);
+            return;
+        }
+        $this->renderOtp($pending, 'The new code could not be sent. Please try again later.', null, 503);
     }
 
     public function verifyOtp(): void
@@ -234,12 +268,7 @@ final class AuthController
         if (!$valid) {
             $attempts = (int) $pending['attempts'] + 1;
             $_SESSION['pending_login']['attempts'] = $attempts;
-            http_response_code(422);
-            View::render('verify', [
-                'title' => 'Verify sign in | SerendibBank',
-                'maskedEmail' => $this->maskedEmail((string) $pending['email']),
-                'error' => 'That verification code could not be accepted.',
-            ]);
+            $this->renderOtp($pending, 'That verification code could not be accepted.', null, 422);
             return;
         }
 
@@ -297,5 +326,19 @@ final class AuthController
     private function maskedEmail(string $email): string
     {
         return preg_replace('/^(.{2}).*(@[^@]+)$/u', '$1••••$2', $email) ?? $email;
+    }
+
+    /** @param array<string, mixed> $pending */
+    private function renderOtp(array $pending, ?string $error = null, ?string $notice = null, int $status = 200): void
+    {
+        http_response_code($status);
+        View::render('verify', [
+            'title' => 'Verify sign in | SerendibBank',
+            'maskedEmail' => $this->maskedEmail((string) $pending['email']),
+            'retrySeconds' => OtpResend::waitSeconds($pending),
+            'resendLimitReached' => OtpResend::limitReached($pending),
+            'error' => $error,
+            'notice' => $notice,
+        ]);
     }
 }

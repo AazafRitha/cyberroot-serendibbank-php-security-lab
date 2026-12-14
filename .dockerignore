@@ -5,6 +5,8 @@
 .github
 design
 docs
+tests
+validation
 __pycache__
 *.pyc
 node_modules

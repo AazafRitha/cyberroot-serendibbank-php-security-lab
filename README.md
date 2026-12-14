@@ -6,6 +6,16 @@ SerendibBank is a PHP and MySQL website with public product pages, product infor
 
 This repository is for authorized security learning. See the [security testing guide](docs/security-testing-guide.md) for the finding inventory and validation steps. The site itself presents normal banking journeys.
 
+## Start here
+
+| If you want to… | Read… |
+| --- | --- |
+| Start or edit the site on Windows | [Windows Docker guide](docs/docker-on-windows.md) |
+| Join the project as a developer | [Contributor guide](CONTRIBUTING.md) and [project document index](docs/README.md) |
+| Configure email codes | [OTP email guide](docs/otp-email/README.md) |
+| Review the intentional scenarios | [Security testing guide](docs/security-testing-guide.md) and [validation records](validation/README.md) |
+| Prepare an Ubuntu installation later | [Machine setup guide](docs/setup/README.md) |
+
 **New operator or tester?** Start with the [machine setup, access, public URL, and troubleshooting README](docs/setup/README.md). It separates Ubuntu operator steps from the browser-only instructions for invited testers.
 
 **Setting up email OTP?** Follow the [sender and OTP setup README](docs/otp-email/README.md) for Windows first and Ubuntu later.
@@ -34,11 +44,13 @@ docker compose exec web php scripts/create-user.php 'customer2@example.test' 'M.
 docker compose exec web php scripts/create-user.php 'staff@example.test' 'Service Officer' staff
 ```
 
-Save the generated passwords outside Git. Sign in at `/login`. For local development, verification codes are delivered to a Docker volume; read the latest code with:
+Save the generated passwords outside Git. Sign in at `/login`. When `MAIL_TRANSPORT=outbox`, verification codes are delivered to a Docker volume; read the latest code with:
 
 ```powershell
 docker compose exec web php scripts/read-otp.php 'customer1@example.test'
 ```
+
+When `MAIL_TRANSPORT=smtp`, codes are emailed to the address on the account. The outbox command cannot read those messages, and `@example.test` addresses cannot receive them.
 
 For a larger fictional population with individual, predictable passwords, use the [private CSV import guide](docs/practice-users.md). The import replaces the earlier placeholder emails for mapped users; after importing, use the addresses in the operator CSV for sign-in and OTP lookup.
 
@@ -51,13 +63,16 @@ If you use Burp Suite with the local site, follow the [Windows Burp setup](docs/
 ## Project layout
 
 ```text
-app/       Controllers, models, views, and sessions
-public/    Apache web root and browser assets
-database/  Schema and initial records
-docker/    Apache configuration
-scripts/   User administration and static preview generation
-tests/     Portal and settings workflow checks
-docs/      Setup, architecture, and Git workflow
+app/         Controllers, models, views, and shared PHP services
+public/      Apache web root and browser assets
+database/    Initial records and ordered SQL migrations
+docker/      Apache configuration
+scripts/     Operator commands (see scripts/README.md)
+tests/       Disposable application checks (see tests/README.md)
+validation/  Scenario review template and evidence conventions
+docs/        Setup, architecture, assessment, and reporting guides
+design/      Offline visual previews; not the live application
+private/     Ignored operator data; never commit this folder
 ```
 
 The [architecture notes](docs/architecture.md) describe the application structure. The [Git workflow](docs/git-workflow.md) covers local changes and pushing them to GitHub. SQL files in `database/migrations/` are applied when the web container starts, including on an existing database volume. `.env`, generated passwords, and customer records belong outside Git.

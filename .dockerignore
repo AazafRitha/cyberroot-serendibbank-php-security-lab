@@ -9,6 +9,7 @@ tests
 validation
 __pycache__
 *.pyc
+*.deb
 node_modules
 vendor
 var/otp

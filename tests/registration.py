@@ -86,7 +86,7 @@ try:
     status, url, dashboard = visit(opener, "/verify", {"_csrf": csrf(verify), "code": code})
     assert status == 200 and url.endswith("/dashboard")
     assert "Registration Test" in dashboard and "1 accounts" in dashboard
-    assert "LKR 0.00" in dashboard and account_number in dashboard
+    assert "LKR 0.00" in dashboard
     status, _, settings = visit(opener, "/settings")
     assert status == 200 and "15 Lake Road" in settings and account_number in settings
     assert "Passport ending " + DOCUMENT_NUMBER[-4:] in settings

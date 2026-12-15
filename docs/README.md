@@ -6,6 +6,7 @@ Choose the path that matches the work you are doing. The repository documents th
 | --- | --- |
 | Run or edit the site on Windows | [Windows Docker setup](docker-on-windows.md) and the [daily readiness check](../scripts/README.md#daily-windows-check) |
 | Understand where code lives | [Architecture](architecture.md) and [contributor guide](../CONTRIBUTING.md) |
+| Continue in Claude Code | [Claude Code handoff](../CLAUDE.md) |
 | Explain every file and folder | [Full project and file guide](file-by-file-guide.md) |
 | Set up email verification | [OTP email setup](otp-email/README.md) |
 | Prepare fictional accounts | [Private user dataset](practice-users.md) |

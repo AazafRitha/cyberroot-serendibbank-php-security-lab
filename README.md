@@ -12,6 +12,7 @@ This repository is for authorized security learning. See the [security testing g
 | --- | --- |
 | Start or edit the site on Windows | [Windows Docker guide](docs/docker-on-windows.md) |
 | Join the project as a developer | [Contributor guide](CONTRIBUTING.md) and [project document index](docs/README.md) |
+| Continue the work in Claude Code | [Claude Code project handoff](CLAUDE.md) |
 | Understand every folder and file | [Full project and file guide](docs/file-by-file-guide.md) |
 | Configure email codes | [OTP email guide](docs/otp-email/README.md) |
 | Review the intentional scenarios | [Security testing guide](docs/security-testing-guide.md) and [validation records](validation/README.md) |

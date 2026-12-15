@@ -45,6 +45,7 @@ MySQL stores customers, users, accounts, transactions, applications, support, co
 | `.gitattributes` | Git file and line-ending handling. |
 | `.github/workflows/ci.yml` | GitHub Actions checks: build, PHP and JS syntax, health, page, workflow, and local mail tests. |
 | `.gitignore` | Keeps `.env`, private data, uploads, generated dependencies, and working evidence out of Git. |
+| `CLAUDE.md` | Quick project context and working guidance for Claude Code. |
 | `CONTRIBUTING.md` | Contributor setup, change, and review guidance. |
 | `Dockerfile` | Builds the PHP/Apache image, installs Composer dependencies and `pdo_mysql`, and configures Apache. |
 | `README.md` | Project entry point, quick start, feature overview, and links to detailed guides. |

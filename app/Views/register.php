@@ -20,9 +20,9 @@
                 <div class="registration-field"><label for="register-postal-code">Postal code</label><input id="register-postal-code" name="postal_code" type="text" autocomplete="postal-code" minlength="3" maxlength="12" required value="<?= $escape($data['postalCode'] ?? '') ?>"></div>
             </div>
             <span class="field-set-label">Sign in details</span>
-            <label for="register-password">Password</label><input id="register-password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="256" required aria-describedby="register-password-help">
+            <label for="register-password">Password</label><div class="password-field"><input id="register-password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="256" required aria-describedby="register-password-help"><button type="button" data-password-toggle="register-password" aria-label="Show password" aria-pressed="false" hidden>Show</button></div>
             <p class="field-help" id="register-password-help">Use at least 12 characters. You can use a passphrase.</p>
-            <label for="register-confirmation">Confirm password</label><input id="register-confirmation" name="password_confirmation" type="password" autocomplete="new-password" minlength="12" maxlength="256" required>
+            <label for="register-confirmation">Confirm password</label><div class="password-field"><input id="register-confirmation" name="password_confirmation" type="password" autocomplete="new-password" minlength="12" maxlength="256" required><button type="button" data-password-toggle="register-confirmation" aria-label="Show confirmed password" aria-pressed="false" hidden>Show</button></div>
             <p class="field-help">We will email a verification code to this address. Your account number will be available after verification.</p>
             <button class="button" type="submit">Create account <span aria-hidden="true">→</span></button>
         </form>

@@ -84,12 +84,12 @@ Replace the example address with a **real inbox**. The command reports when the 
 
 ## 4. Test with a real inbox
 
-1. Open the banking site and register a fictional customer using **a different email inbox you control**. Existing users can sign in if their saved account email is a real address you can read.
-2. Enter that user's correct password. The site should show the verification-code page.
-3. Check the user's inbox, including Spam, for a SerendibBank sign-in code.
-4. Enter the **code from the email** within five minutes. A successful sign-in without checking the email does not prove mail delivery.
+1. Open the banking site and register a fictional customer using **an email inbox you control**. Registration should open the verification page immediately.
+2. Check that inbox, including Spam, for **Verify your SerendibBank account**. The code is sent to the email entered on the registration form.
+3. Enter the **code from the email** within five minutes. The customer should reach the dashboard. A successful sign-in without checking the email does not prove mail delivery.
+4. On a later sign-in, enter that account's email and password. A fresh sign-in code is sent to the same inbox.
 
-The verification page has a **Resend code** button. It sends a fresh code to the same account email and invalidates the previous code. Wait 30 seconds between resend requests; after three resends, sign in again to request another. This works on both the customer site and the management workspace.
+The verification page has a **Resend code** button. It sends a fresh code to the same account email and invalidates the previous code. Wait 30 seconds between resend requests; after three resends, sign in again to request another. This works on both the customer site and the management workspace. In the local outbox configuration, codes stay in Docker instead of reaching an inbox; the public VM needs `MAIL_TRANSPORT=smtp`.
 
 The sender address stays in this README; the App Password stays only in the VM's ignored `.env`. A Git pull does not copy private `.env` values to another machine.
 

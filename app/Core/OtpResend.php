@@ -53,7 +53,11 @@ final class OtpResend
         } while (hash_equals((string) $pending['code_hash'], $codeHash));
 
         try {
-            MailDelivery::sendSignInCode((string) $user['email'], $code);
+            if (!empty($_SESSION['registration_pending'])) {
+                MailDelivery::sendRegistrationCode((string) $user['email'], $code);
+            } else {
+                MailDelivery::sendSignInCode((string) $user['email'], $code);
+            }
         } catch (Throwable $exception) {
             return 'unavailable';
         }

@@ -23,7 +23,7 @@
             <label for="register-password">Password</label><input id="register-password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="256" required aria-describedby="register-password-help">
             <p class="field-help" id="register-password-help">Use at least 12 characters. You can use a passphrase.</p>
             <label for="register-confirmation">Confirm password</label><input id="register-confirmation" name="password_confirmation" type="password" autocomplete="new-password" minlength="12" maxlength="256" required>
-            <p class="field-help">Your unique account number will be assigned after registration.</p>
+            <p class="field-help">We will email a verification code to this address. Your account number will be available after verification.</p>
             <button class="button" type="submit">Create account <span aria-hidden="true">→</span></button>
         </form>
         <div class="form-aside"><strong>Already bank with us?</strong><p>Sign in with your existing online banking details.</p><a class="text-link" href="/login">Return to sign in <span aria-hidden="true">↗</span></a></div>

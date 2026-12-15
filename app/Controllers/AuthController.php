@@ -23,12 +23,10 @@ final class AuthController
             return;
         }
         $success = $_SESSION['registration_success'] ?? null;
-        $accountNumber = $_SESSION['registration_account_number'] ?? null;
-        unset($_SESSION['registration_success'], $_SESSION['registration_account_number']);
+        unset($_SESSION['registration_success']);
         View::render('login', [
             'title' => 'Sign in | SerendibBank',
             'success' => is_string($success) ? $success : null,
-            'accountNumber' => is_string($accountNumber) ? $accountNumber : null,
         ]);
     }
 
@@ -114,7 +112,7 @@ final class AuthController
             return;
         }
         try {
-            $accountNumber = $users->registerCustomer($name, $email, $password, [
+            $users->registerCustomer($name, $email, $password, [
                 'identity_type' => $identityType,
                 'identity_fingerprint' => $fingerprint,
                 'identity_last_four' => substr($normalizedIdentity, -4),
@@ -128,9 +126,25 @@ final class AuthController
             return;
         }
 
-        $_SESSION['registration_success'] = 'Your account is ready. Sign in to continue.';
-        $_SESSION['registration_account_number'] = $accountNumber;
-        header('Location: /login', true, 303);
+        $registeredUser = $users->findByEmail($email);
+        if ($registeredUser === false) {
+            $_SESSION['registration_success'] = 'Your account was created. Sign in to request a verification code.';
+            header('Location: /login', true, 303);
+            return;
+        }
+
+        $code = str_pad((string) random_int(1, 999999), 6, '0', STR_PAD_LEFT);
+        try {
+            MailDelivery::sendRegistrationCode($email, $code);
+        } catch (\Throwable $exception) {
+            $_SESSION['registration_success'] = 'Your account was created, but the verification code could not be sent. Sign in to try again.';
+            header('Location: /login', true, 303);
+            return;
+        }
+
+        Auth::beginOtp($registeredUser, $code);
+        $_SESSION['registration_pending'] = true;
+        header('Location: /verify', true, 303);
     }
 
     public function login(): void
@@ -335,6 +349,7 @@ final class AuthController
         View::render('verify', [
             'title' => 'Verify sign in | SerendibBank',
             'maskedEmail' => $this->maskedEmail((string) $pending['email']),
+            'registrationPending' => !empty($_SESSION['registration_pending']),
             'retrySeconds' => OtpResend::waitSeconds($pending),
             'resendLimitReached' => OtpResend::limitReached($pending),
             'error' => $error,

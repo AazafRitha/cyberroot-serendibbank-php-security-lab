@@ -12,6 +12,16 @@ final class MailDelivery
 {
     public static function sendSignInCode(string $email, string $code): void
     {
+        self::sendCode($email, $code, 'Your SerendibBank sign-in code');
+    }
+
+    public static function sendRegistrationCode(string $email, string $code): void
+    {
+        self::sendCode($email, $code, 'Verify your SerendibBank account');
+    }
+
+    private static function sendCode(string $email, string $code, string $subject): void
+    {
         $transport = strtolower((string) (getenv('MAIL_TRANSPORT') ?: 'outbox'));
         if ($transport === 'outbox') {
             OtpOutbox::deliver($email, $code);
@@ -23,8 +33,8 @@ final class MailDelivery
 
         self::sendSmtpMessage(
             $email,
-            'Your SerendibBank sign-in code',
-            "Your SerendibBank sign-in code is {$code}.\n\nIt expires in 5 minutes. If you did not try to sign in, you can ignore this message.\n",
+            $subject,
+            "Your SerendibBank verification code is {$code}.\n\nIt expires in 5 minutes. If you did not request this code, you can ignore this message.\n",
             'Verification email delivery failed.'
         );
     }

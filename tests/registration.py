@@ -62,9 +62,18 @@ try:
     status, _, form = visit(opener, "/register", registration_fields(token, EMAIL, confirmation="different"))
     assert status == 422 and "matching password" in form and DOCUMENT_NUMBER not in form
 
-    status, url, login = visit(opener, "/register", registration_fields(token, EMAIL))
-    assert status == 200 and url.endswith("/login") and "account is ready" in login
-    account_number = re.search(r"Your account number: <strong>(27[0-9]{10})</strong>", login).group(1)
+    status, url, verify = visit(opener, "/register", registration_fields(token, EMAIL))
+    assert status == 200 and url.endswith("/verify") and "Verify your email address" in verify
+    code = docker("php", "scripts/read-otp.php", EMAIL)
+    assert re.fullmatch(r"[0-9]{6}", code)
+    account_number = docker(
+        "php", "-r",
+        'require "app/bootstrap.php"; $p=\\CyberRoot\\SerendibBank\\Core\\Database::connect(); '
+        '$s=$p->prepare("SELECT a.account_number FROM accounts a JOIN users u ON u.customer_id=a.customer_id WHERE u.email=?"); '
+        '$s->execute([$argv[1]]); echo $s->fetchColumn();',
+        "--", EMAIL,
+    )
+    assert re.fullmatch(r"27[0-9]{10}", account_number)
 
     anonymous = urllib.request.build_opener()
     status, _, profile_response = visit(anonymous, f"/api/v1/contact/profile?account_number={account_number}")
@@ -74,30 +83,37 @@ try:
     assert profile["identity_last_four"] == DOCUMENT_NUMBER[-4:]
     assert DOCUMENT_NUMBER not in profile_response
 
-    status, _, form = visit(opener, "/register")
-    assert status == 200
-    status, _, form = visit(opener, "/register", registration_fields(csrf(form), EMAIL))
-    assert status == 409 and "already registered" in form
-
-    status, _, form = visit(opener, "/register")
-    status, _, form = visit(opener, "/register", registration_fields(csrf(form), OTHER_EMAIL))
-    assert status == 409 and "identity document is already registered" in form
-
-    status, _, login = visit(opener, "/login")
-    status, url, _ = visit(opener, "/login", {
-        "_csrf": csrf(login), "email": EMAIL, "password": PASSWORD,
-    })
-    assert status == 200 and url.endswith("/verify")
-    status, _, verify = visit(opener, "/verify")
-    code = docker("php", "scripts/read-otp.php", EMAIL)
     status, url, dashboard = visit(opener, "/verify", {"_csrf": csrf(verify), "code": code})
     assert status == 200 and url.endswith("/dashboard")
     assert "Registration Test" in dashboard and "1 accounts" in dashboard
-    assert "LKR 0.00" in dashboard
+    assert "LKR 0.00" in dashboard and account_number in dashboard
     status, _, settings = visit(opener, "/settings")
     assert status == 200 and "15 Lake Road" in settings and account_number in settings
     assert "Passport ending " + DOCUMENT_NUMBER[-4:] in settings
     assert DOCUMENT_NUMBER not in settings
+
+    anonymous_registration = urllib.request.build_opener(
+        urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())
+    )
+    status, _, form = visit(anonymous_registration, "/register")
+    assert status == 200
+    status, _, form = visit(anonymous_registration, "/register", registration_fields(csrf(form), EMAIL))
+    assert status == 409 and "already registered" in form
+
+    status, _, form = visit(anonymous_registration, "/register")
+    status, _, form = visit(anonymous_registration, "/register", registration_fields(csrf(form), OTHER_EMAIL))
+    assert status == 409 and "identity document is already registered" in form
+
+    sign_in = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    status, _, login = visit(sign_in, "/login")
+    status, url, _ = visit(sign_in, "/login", {
+        "_csrf": csrf(login), "email": EMAIL, "password": PASSWORD,
+    })
+    assert status == 200 and url.endswith("/verify")
+    status, _, verify = visit(sign_in, "/verify")
+    code = docker("php", "scripts/read-otp.php", EMAIL)
+    status, url, dashboard = visit(sign_in, "/verify", {"_csrf": csrf(verify), "code": code})
+    assert status == 200 and url.endswith("/dashboard")
     print("Registration, duplicate handling, and first sign in passed.")
 finally:
     docker(

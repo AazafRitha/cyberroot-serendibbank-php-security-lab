@@ -12,6 +12,7 @@ This repository is for authorized security learning. See the [security testing g
 | --- | --- |
 | Start or edit the site on Windows | [Windows Docker guide](docs/docker-on-windows.md) |
 | Join the project as a developer | [Contributor guide](CONTRIBUTING.md) and [project document index](docs/README.md) |
+| Understand every folder and file | [Full project and file guide](docs/file-by-file-guide.md) |
 | Configure email codes | [OTP email guide](docs/otp-email/README.md) |
 | Review the intentional scenarios | [Security testing guide](docs/security-testing-guide.md) and [validation records](validation/README.md) |
 | Prepare an Ubuntu installation later | [Machine setup guide](docs/setup/README.md) |
@@ -75,7 +76,7 @@ design/      Offline visual previews; not the live application
 private/     Ignored operator data; never commit this folder
 ```
 
-The [architecture notes](docs/architecture.md) describe the application structure. The [Git workflow](docs/git-workflow.md) covers local changes and pushing them to GitHub. SQL files in `database/migrations/` are applied when the web container starts, including on an existing database volume. `.env`, generated passwords, and customer records belong outside Git.
+The [architecture notes](docs/architecture.md) describe the application structure, and the [file-by-file guide](docs/file-by-file-guide.md) explains the complete tracked repository. The [Git workflow](docs/git-workflow.md) covers local changes and pushing them to GitHub. SQL files in `database/migrations/` are applied when the web container starts, including on an existing database volume. `.env`, generated passwords, and customer records belong outside Git.
 
 The included Compose file binds the website to `127.0.0.1` for local development. A public server needs a separate deployment configuration, TLS, operational monitoring, backups, and a real verification delivery service.
 

@@ -311,6 +311,11 @@ The GitHub workflow runs these checks on a disposable database with the local ou
 | `docs/burp-on-windows.md` | Windows browser/proxy setup for an authorized assessment. |
 | `docs/docker-on-windows.md` | Windows Docker installation and daily operation. |
 | `docs/email-and-management.md` | Mail and management hostname configuration. |
+| `docs/findings/README.md` | Index of the longer per-finding write-ups in this folder. |
+| `docs/findings/30-dashboard-object-access.md` | Reproduction write-up for finding 30 (dashboard `?customer=`). |
+| `docs/findings/31-account-details-object-access.md` | Reproduction write-up for finding 31 (`/account?id=`). |
+| `docs/findings/32-transfer-source-account-object-access.md` | Reproduction write-up for finding 32 (`POST /transfer` source account). |
+| `docs/findings/33-session-revoke-object-access.md` | Reproduction write-up for finding 33 (`POST /sessions/revoke`). |
 | `docs/git-workflow.md` | Windows changes, GitHub push, and Ubuntu update workflow. |
 | `docs/otp-email/README.md` | SMTP sender and email code setup, test, and troubleshooting. |
 | `docs/practice-users.md` | Fictional private user dataset preparation and import. |

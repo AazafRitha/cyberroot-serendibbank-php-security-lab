@@ -74,8 +74,42 @@ try:
     _, other = visit(customer, "/account?id=3")
     assert "M. Fernando" in other and "241000128455" in other
 
+    # Finding 32: transfer source-account object access (write-impact).
+    before = docker(
+        "php", "-r",
+        'require "app/bootstrap.php"; $p=\\CyberRoot\\SerendibBank\\Core\\Database::connect(); '
+        'echo $p->query("SELECT balance FROM accounts WHERE id=3")->fetchColumn();',
+    )
+    _, page = visit(customer, "/transfer")
+    request_token = re.search(r'name="request_token" value="([^"]+)"', page).group(1)
+    url, page = visit(customer, "/transfer", {
+        "_csrf": csrf(page), "request_token": request_token,
+        "from_account": "3", "to_account": "1", "amount": "500.00",
+    })
+    assert url.endswith("/dashboard") and "Transfer completed" in page
+    after = docker(
+        "php", "-r",
+        'require "app/bootstrap.php"; $p=\\CyberRoot\\SerendibBank\\Core\\Database::connect(); '
+        'echo $p->query("SELECT balance FROM accounts WHERE id=3")->fetchColumn();',
+    )
+    assert float(after) == float(before) - 500.00
+
     staff, url, page = sign_in(staff_email, "Service Officer", "staff")
     assert url.endswith("/staff") and "Account lookup" in page
+
+    # Finding 33: signed-in device revoke object access (write-impact).
+    staff_session_id = docker(
+        "php", "-r",
+        'require "app/bootstrap.php"; $p=\\CyberRoot\\SerendibBank\\Core\\Database::connect(); '
+        '$s=$p->prepare("SELECT id FROM user_sessions WHERE user_id=(SELECT id FROM users WHERE email=?) ORDER BY id DESC LIMIT 1"); '
+        '$s->execute([$argv[1]]); echo $s->fetchColumn();',
+        "--", staff_email,
+    )
+    _, page = visit(customer, "/sessions")
+    visit(customer, "/sessions/revoke", {"_csrf": csrf(page), "action": "revoke", "id": staff_session_id})
+    url, _ = visit(staff, "/staff")
+    assert url.endswith("/login")
+
     print("Customer and staff workflows passed.")
 finally:
     for email in created:

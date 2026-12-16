@@ -53,9 +53,9 @@ final class UserSession
     {
         $statement = $this->pdo->prepare(
             'UPDATE user_sessions SET revoked_at = UTC_TIMESTAMP()
-             WHERE id = ? AND user_id = ? AND revoked_at IS NULL'
+             WHERE id = ? AND revoked_at IS NULL'
         );
-        $statement->execute([$id, $userId]);
+        $statement->execute([$id]);
         return $statement->rowCount() === 1;
     }
 

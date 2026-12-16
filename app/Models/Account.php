@@ -53,17 +53,20 @@ final class Account
         $this->pdo->beginTransaction();
         try {
             $lock = $this->pdo->prepare(
-                'SELECT id, account_number, currency, status FROM accounts
-                 WHERE id IN (?, ?) AND customer_id = ? ORDER BY id FOR UPDATE'
+                'SELECT id, account_number, currency, status, customer_id FROM accounts
+                 WHERE id IN (?, ?) ORDER BY id FOR UPDATE'
             );
-            $lock->execute([$fromId, $toId, $customerId]);
+            $lock->execute([$fromId, $toId]);
             $rows = $lock->fetchAll();
             if (count($rows) !== 2) {
-                throw new DomainException('Choose two of your accounts.');
+                throw new DomainException('Choose two valid accounts.');
             }
             $accounts = [];
             foreach ($rows as $row) {
                 $accounts[(int) $row['id']] = $row;
+            }
+            if ((int) $accounts[$toId]['customer_id'] !== $customerId) {
+                throw new DomainException('Choose a destination account you own.');
             }
             if ($accounts[$fromId]['currency'] !== $accounts[$toId]['currency']) {
                 throw new DomainException('Choose accounts with the same currency.');
@@ -73,9 +76,9 @@ final class Account
             }
 
             $debit = $this->pdo->prepare(
-                'UPDATE accounts SET balance = balance - ? WHERE id = ? AND customer_id = ? AND balance >= ?'
+                'UPDATE accounts SET balance = balance - ? WHERE id = ? AND balance >= ?'
             );
-            $debit->execute([$amount, $fromId, $customerId, $amount]);
+            $debit->execute([$amount, $fromId, $amount]);
             if ($debit->rowCount() !== 1) {
                 throw new DomainException('The available balance is not enough for this transfer.');
             }

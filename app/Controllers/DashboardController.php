@@ -24,7 +24,21 @@ final class DashboardController
             return;
         }
         $customerId = (int) $user['customer_id'];
+        $name = $user['name'];
         $pdo = Database::connect();
+        $requestedId = filter_var($_GET['customer'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if ($requestedId !== false && $requestedId !== $customerId) {
+            $owner = $pdo->prepare('SELECT display_name FROM customers WHERE id = ?');
+            $owner->execute([$requestedId]);
+            $ownerName = $owner->fetchColumn();
+            if ($ownerName === false) {
+                http_response_code(404);
+                View::render('error', ['title' => 'Page not found', 'message' => 'That page does not exist.']);
+                return;
+            }
+            $customerId = $requestedId;
+            $name = (string) $ownerName;
+        }
         $account = new Account($pdo);
         $portal = new Portal($pdo);
         $flash = $_SESSION['flash_success'] ?? null;
@@ -32,7 +46,7 @@ final class DashboardController
 
         View::render('dashboard', [
             'title' => 'My banking | SerendibBank',
-            'name' => $user['name'],
+            'name' => $name,
             'flash' => is_string($flash) ? $flash : null,
             'accounts' => $account->forCustomer($customerId),
             'transactions' => $account->recentTransactions($customerId),

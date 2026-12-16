@@ -69,6 +69,10 @@ try:
     assert url.endswith("/dashboard") and "Accounts" in page
     _, body = visit(customer, "/api/v1/accounts/transactions?account_id=1")
     assert json.loads(body)["account"]["account_number"].isdigit()
+    _, other = visit(customer, "/dashboard?customer=2")
+    assert "Welcome, M. Fernando." in other
+    _, other = visit(customer, "/account?id=3")
+    assert "M. Fernando" in other and "241000128455" in other
 
     staff, url, page = sign_in(staff_email, "Service Officer", "staff")
     assert url.endswith("/staff") and "Account lookup" in page

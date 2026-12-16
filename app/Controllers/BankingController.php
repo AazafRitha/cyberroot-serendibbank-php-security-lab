@@ -44,6 +44,37 @@ final class BankingController
         ]);
     }
 
+    public function account(): void
+    {
+        $user = Auth::requireRole('customer');
+        if ($user === null) {
+            return;
+        }
+        $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if ($id === false) {
+            $this->notFound();
+            return;
+        }
+
+        $statement = Database::connect()->prepare(
+            "SELECT a.id, a.customer_id, a.account_number, a.account_type, a.balance, a.currency, a.status,
+                    c.display_name,
+                    (SELECT u.email FROM users u WHERE u.customer_id = c.id AND u.role = 'customer' ORDER BY u.id LIMIT 1) AS email
+             FROM accounts a JOIN customers c ON c.id = a.customer_id WHERE a.id = ?"
+        );
+        $statement->execute([$id]);
+        $account = $statement->fetch();
+        if ($account === false) {
+            $this->notFound();
+            return;
+        }
+
+        View::render('account-details', [
+            'title' => 'Account details | SerendibBank',
+            'account' => $account,
+        ]);
+    }
+
     public function branchSearch(): void
     {
         $query = $_GET['q'] ?? '';

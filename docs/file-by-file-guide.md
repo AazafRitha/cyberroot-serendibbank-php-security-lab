@@ -75,7 +75,7 @@ Controllers receive routes from `public/index.php`, validate request data, call 
 | `app/Controllers/ApiController.php` | JSON endpoints for account activity, support details, application review, beneficiary and contact lookup, and quick transfers. |
 | `app/Controllers/ApplicationController.php` | Account and card application forms and submissions. |
 | `app/Controllers/AuthController.php` | Customer registration, email code dispatch and resend, sign-in verification, and sign-out. |
-| `app/Controllers/BankingController.php` | Account statement, branch search, and repeat-transfer journeys. |
+| `app/Controllers/BankingController.php` | Account details, account statement, branch search, and repeat-transfer journeys. |
 | `app/Controllers/ChatController.php` | Assistant messages, transcript, and escalation. |
 | `app/Controllers/ContactController.php` | Public contact form, submission, and reference tracking. |
 | `app/Controllers/DashboardController.php` | Customer dashboard data assembly. |
@@ -124,6 +124,7 @@ Views are PHP/HTML templates. `layout.php` wraps public and customer views; `man
 
 | File | Page or component |
 | --- | --- |
+| `app/Views/account-details.php` | Account details page. |
 | `app/Views/application.php` | Account and card application form. |
 | `app/Views/branch-results.php` | Branch search results. |
 | `app/Views/cards.php` | Public cards page. |

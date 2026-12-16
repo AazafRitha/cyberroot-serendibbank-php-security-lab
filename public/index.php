@@ -128,6 +128,7 @@ $router->post('/chat', [$chat, 'reply']);
 $router->get('/chat/transcript', [$chat, 'transcript']);
 $router->post('/chat/escalate', [$chat, 'escalate']);
 $banking = new BankingController();
+$router->get('/account', [$banking, 'account']);
 $router->get('/statement', [$banking, 'statement']);
 $router->get('/locations/search', [$banking, 'branchSearch']);
 $router->get('/transfer/repeat', [$banking, 'repeatTransfer']);

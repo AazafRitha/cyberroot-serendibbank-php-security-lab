@@ -6,6 +6,72 @@ SerendibBank is a PHP and MySQL website with public product pages, product infor
 
 This repository is for authorized security learning. See the [security testing guide](docs/security-testing-guide.md) for the finding inventory and validation steps. The site itself presents normal banking journeys.
 
+## New here? Quick start
+
+Brand new to this project? Follow these steps in order to get your own working copy running.
+
+**1. Install what you need**
+
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) — runs the whole stack (web, database, mail) in containers, so you don't install PHP or MySQL yourself
+- [Git](https://git-scm.com/downloads) — to clone and update the repository
+- A code editor such as [VS Code](https://code.visualstudio.com/) (optional, but recommended)
+
+**2. Get the code**
+
+```powershell
+git clone https://github.com/AazafRitha/cyberroot-serendibbank-php-security-lab.git
+cd cyberroot-serendibbank-php-security-lab
+```
+
+**3. Create your local settings file**
+
+```powershell
+Copy-Item .env.example .env
+```
+(On macOS or Linux, use `cp .env.example .env` instead.) Never commit the `.env` file — it's already excluded by `.gitignore`.
+
+**4. Start the stack**
+
+```powershell
+docker compose up --build -d
+docker compose ps
+```
+
+The first build downloads images and installs dependencies, so it can take a few minutes. Wait until every service in `docker compose ps` shows `running` (and `healthy` for the database).
+
+**5. Open the site**
+
+Visit the port set as `APP_PORT` in your `.env` file — by default <http://127.0.0.1:8080>. If that port is already busy on your machine (for example because another tool is using it), edit `APP_PORT` in `.env` and run `docker compose up -d` again.
+
+**6. Try the basics**
+
+- Register a new customer at `/register` with any fictional name, email, and address — this is a practice environment, never use real identity details.
+- Registration immediately emails (or locally stores) a verification code. If `.env` still has the default `MAIL_TRANSPORT=outbox`, read the code instead of waiting for an email:
+  ```powershell
+  docker compose exec web php scripts/read-otp.php 'the-email-you-registered-with@example.test'
+  ```
+- Enter the code at `/verify`, then explore the dashboard, transfers, settings, and support pages as that customer.
+- The staff/admin side runs on a separate address, `http://manage.localhost:<APP_PORT>` (for example `http://manage.localhost:8080`). You'll need to create a staff or admin account first — see "Run locally" below for the exact command.
+
+**7. Stop when you're done**
+
+```powershell
+docker compose down
+```
+This stops the containers but keeps your database data for next time. Add `-v` only if you want a completely fresh start (`docker compose down -v` deletes local database data and the identity fingerprint key).
+
+**8. Where to go next**
+
+| Want to… | Read |
+| --- | --- |
+| Set up or troubleshoot Docker on Windows in more depth | [Windows Docker guide](docs/docker-on-windows.md) |
+| Create more test users (customers, staff, admin) and understand OTP delivery | "Run locally" section below |
+| Understand how the application is organized before changing code | [Architecture notes](docs/architecture.md) and [full file-by-file guide](docs/file-by-file-guide.md) |
+| Run the automated checks | [`tests/README.md`](tests/README.md) |
+| Learn the project's security-testing scope and intentional findings | [Security testing guide](docs/security-testing-guide.md) and [assessment scope](docs/assessment-scope.md) |
+| Document a finding you've tested | [VAPT reporting template and workflow](docs/reporting/README.md) |
+| Make a code change and push it | [Contributor guide](CONTRIBUTING.md) and [Git workflow](docs/git-workflow.md) |
+
 ## Start here
 
 | If you want to… | Read… |

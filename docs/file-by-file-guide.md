@@ -316,6 +316,7 @@ The GitHub workflow runs these checks on a disposable database with the local ou
 | `docs/findings/31-account-details-object-access.md` | Reproduction write-up for finding 31 (`/account?id=`). |
 | `docs/findings/32-transfer-source-account-object-access.md` | Reproduction write-up for finding 32 (`POST /transfer` source account). |
 | `docs/findings/33-session-revoke-object-access.md` | Reproduction write-up for finding 33 (`POST /sessions/revoke`). |
+| `docs/findings/34-dashboard-name-stored-xss.md` | Reproduction write-up for finding 34 (dashboard display-name stored XSS). |
 | `docs/git-workflow.md` | Windows changes, GitHub push, and Ubuntu update workflow. |
 | `docs/otp-email/README.md` | SMTP sender and email code setup, test, and troubleshooting. |
 | `docs/practice-users.md` | Fictional private user dataset preparation and import. |

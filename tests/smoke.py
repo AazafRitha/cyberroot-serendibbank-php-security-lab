@@ -94,6 +94,12 @@ try:
     )
     assert float(after) == float(before) - 500.00
 
+    # Finding 34: stored XSS via the unescaped display name on the dashboard.
+    xss_marker = "<b>xsscustomer</b>"
+    xss_email = f"smoke-xss-{uuid.uuid4().hex[:12]}@example.test"
+    _, url, page = sign_in(xss_email, f"Test{xss_marker}Name", "customer", 1)
+    assert url.endswith("/dashboard") and xss_marker in page
+
     staff, url, page = sign_in(staff_email, "Service Officer", "staff")
     assert url.endswith("/staff") and "Account lookup" in page
 
